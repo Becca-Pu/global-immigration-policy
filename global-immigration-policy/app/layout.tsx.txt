@@ -1,0 +1,21 @@
+import type { Metadata } from 'next';
+import '../i18n/index';
+import './globals.css';
+
+export const metadata: Metadata = {
+  title: 'Global Immigration Policy Updates',
+  description: 'Real-time immigration policy changes from UK, US, AU, CA, NZ',
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body className="min-h-screen flex flex-col">
+        <div className="flex-grow">{children}</div>
+        <footer className="text-center py-4 text-sm text-gray-400 border-t">
+          © 2026 Becca Pu. All rights reserved.
+        </footer>
+      </body>
+    </html>
+  );
+}

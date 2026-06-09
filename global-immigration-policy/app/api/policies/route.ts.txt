@@ -1,0 +1,27 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { getAllPolicies } from '@/lib/db';
+
+export async function GET(request: NextRequest) {
+  const { searchParams } = new URL(request.url);
+  const lang = searchParams.get('lang') || 'en';
+  const country = searchParams.get('country');
+
+  let policies = await getAllPolicies();
+
+  if (country) {
+    const countries = country.split(',').map(c => c.trim().toUpperCase());
+    policies = policies.filter(p => countries.includes(p.country));
+  }
+
+  const data = policies.map(p => ({
+    id: p.id,
+    country: p.country,
+    title: lang === 'zh' && p.titleZh ? p.titleZh : p.title,
+    description: lang === 'zh' && p.descriptionZh ? p.descriptionZh : p.description,
+    link: p.link,
+    pubDate: p.pubDate,
+    isNew: p.isNew,
+  }));
+
+  return NextResponse.json({ success: true, data });
+}

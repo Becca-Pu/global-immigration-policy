@@ -1,0 +1,30 @@
+import axios from 'axios';
+import { v4 as uuidv4 } from 'uuid';
+
+export async function translateText(text: string): Promise<string> {
+  if (!text) return '';
+  const apiKey = process.env.GOOGLE_TRANSLATE_API_KEY;
+  if (!apiKey) {
+    // 没有密钥就不翻译，直接返回原文
+    return '';
+  }
+
+  try {
+    const response = await axios.post(
+      `https://translation.googleapis.com/language/translate/v2`,
+      {
+        q: text,
+        target: 'zh-CN',
+        format: 'text',
+      },
+      {
+        params: { key: apiKey },
+        headers: { 'X-Client-TraceId': uuidv4() },
+      }
+    );
+    return response.data.data.translations[0].translatedText;
+  } catch (err) {
+    console.error('Translation error:', err);
+    return '';
+  }
+}

@@ -1,0 +1,25 @@
+import { kv } from '@vercel/kv';
+
+export interface PolicyItem {
+  id: string;
+  country: 'UK' | 'US' | 'AU' | 'CA' | 'NZ';
+  title: string;
+  link: string;
+  description: string;
+  pubDate: string;
+  isNew: boolean;
+  titleZh?: string;
+  descriptionZh?: string;
+}
+
+const STORAGE_KEY = 'policies';
+
+export async function getAllPolicies(): Promise<PolicyItem[]> {
+  const raw = await kv.get<string>(STORAGE_KEY);
+  if (!raw) return [];
+  return JSON.parse(raw);
+}
+
+export async function savePolicies(policies: PolicyItem[]) {
+  await kv.set(STORAGE_KEY, JSON.stringify(policies));
+}

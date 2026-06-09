@@ -1,0 +1,52 @@
+import { useTranslation } from 'react-i18next';
+
+interface Policy {
+  id: string;
+  country: string;
+  title: string;
+  description: string;
+  link: string;
+  pubDate: string;
+  isNew: boolean;
+}
+
+export default function PolicyList({ policies }: { policies: Policy[] }) {
+  const { t } = useTranslation();
+
+  return (
+    <div className="space-y-4">
+      {policies.length === 0 && (
+        <p className="text-center text-gray-400 py-10">No updates yet.</p>
+      )}
+      {policies.map(policy => (
+        <div key={policy.id} className="bg-white rounded-lg shadow p-4 relative">
+          <div className="flex items-start justify-between">
+            <div className="flex-1">
+              <a
+                href={policy.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-lg font-semibold text-blue-700 hover:underline"
+              >
+                {policy.title}
+              </a>
+              <div className="text-sm text-gray-500 mt-1">
+                [{policy.country}] {new Date(policy.pubDate).toLocaleDateString()}
+              </div>
+              {policy.description && (
+                <p className="mt-2 text-gray-600 text-sm line-clamp-3">
+                  {policy.description}
+                </p>
+              )}
+            </div>
+            {policy.isNew && (
+              <span className="ml-4 px-2 py-1 text-xs font-bold text-white bg-red-500 rounded">
+                {t('latestBadge')}
+              </span>
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}

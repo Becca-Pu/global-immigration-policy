@@ -1,0 +1,24 @@
+export default {
+  en: {
+    translation: {
+      appTitle: 'Global Immigration Policy Updates',
+      latestBadge: 'NEW',
+      filterByCountry: 'Filter by Country',
+      allCountries: 'All',
+      switchLang: '中文',
+      loading: 'Loading...',
+      copyright: '© 2026 Becca Pu. All rights reserved.',
+    },
+  },
+  zh: {
+    translation: {
+      appTitle: '全球移民政策更新',
+      latestBadge: '最新',
+      filterByCountry: '按国家筛选',
+      allCountries: '全部',
+      switchLang: 'English',
+      loading: '加载中...',
+      copyright: '© 2026 Becca Pu. 保留所有权利.',
+    },
+  },
+};

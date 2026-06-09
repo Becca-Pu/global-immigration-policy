@@ -1,0 +1,66 @@
+import Parser from 'rss-parser';
+import { getAllPolicies, savePolicies, PolicyItem } from './db';
+import { translateText } from './translate';
+
+const parser = new Parser();
+
+const FEEDS = [
+  { country: 'UK', url: 'https://www.gov.uk/government/organisations/uk-visas-and-immigration.atom' },
+  { country: 'US', url: 'https://www.uscis.gov/news/rss-feed/all' },
+  { country: 'AU', url: 'https://www.homeaffairs.gov.au/rss/news-rss.xml' },
+  { country: 'CA', url: 'https://www.canada.ca/en/immigration-refugees-citizenship/news.xml' },
+  { country: 'NZ', url: 'https://www.immigration.govt.nz/rss/news-rss.xml' },
+];
+
+export async function fetchAndStoreAll() {
+  const existing = await getAllPolicies();
+  const existingLinks = new Set(existing.map(p => p.link));
+  const newItems: PolicyItem[] = [];
+
+  for (const feed of FEEDS) {
+    try {
+      const feedData = await parser.parseURL(feed.url);
+      for (const item of feedData.items) {
+        const link = item.link || item.guid;
+        if (!link || existingLinks.has(link)) continue;
+
+        const pubDate = item.pubDate ? new Date(item.pubDate).toISOString() : new Date().toISOString();
+        const title = item.title || '';
+        const description = item.contentSnippet || item.content || '';
+
+        let titleZh = '';
+        let descriptionZh = '';
+        try {
+          titleZh = await translateText(title);
+          descriptionZh = await translateText(description);
+        } catch (e) {
+          console.error('Translation failed for:', title);
+        }
+
+        newItems.push({
+          id: link,
+          country: feed.country as any,
+          title,
+          link,
+          description,
+          pubDate,
+          isNew: true,
+          titleZh,
+          descriptionZh,
+        });
+      }
+    } catch (err) {
+      console.error(`Error fetching ${feed.country}:`, err);
+    }
+  }
+
+  if (newItems.length > 0) {
+    const all = [...existing, ...newItems];
+    const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    all.forEach(p => {
+      if (p.pubDate < oneDayAgo) p.isNew = false;
+    });
+    all.sort((a, b) => b.pubDate.localeCompare(a.pubDate));
+    await savePolicies(all);
+  }
+}
